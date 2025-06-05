@@ -14,8 +14,10 @@ docker-compose up --build -d
 
 ## 📈 Access Grafana
 
-* URL: [http://localhost:3000](http://localhost:3000)
+* URL: [http://localhost:3000/dashboards](http://localhost:3000/dashboards)
 * Login: `admin` / `c01`
+
+And Open Dashboard `My Clickhouse`
 
 ---
 
@@ -49,27 +51,44 @@ LIMIT 100
 
 ## 🧪 Query ClickHouse Directly
 
-Use the ClickHouse CLI:
+- Via Curl:
 
-```sh
-docker exec -it clickhouse clickhouse-client
-```
+  ```sh
+  # List Tables
 
-Sample queries:
+  curl 'http://localhost:8123/?user=grafana&password=curious01&query=SHOW+TABLES&default_format=Pretty'
 
-```sql
-SHOW TABLES;
+  # Query metrics
+  curl -s -X POST 'http://localhost:8123/?user=grafana&password=curious01&default_format=Pretty' \
+    --data-binary "SELECT * FROM metrics ORDER BY timestamp DESC LIMIT 5"
 
-SELECT * FROM metrics ORDER BY timestamp DESC LIMIT 5;
+  # Query logs
+  curl -s -X POST 'http://localhost:8123/?user=grafana&password=curious01&default_format=Pretty' \
+    --data-binary "SELECT * FROM logs ORDER BY timestamp DESC LIMIT 5;"
 
-SELECT * FROM logs ORDER BY timestamp DESC LIMIT 5;
-```
+  ```
 
-To exit:
+- Using ClickHouse CLI:
 
-```sh
-exit
-```
+  ```sh
+  docker exec -it clickhouse clickhouse-client
+  ```
+
+  Sample queries:
+
+  ```sql
+  SHOW TABLES;
+
+  SELECT * FROM metrics ORDER BY timestamp DESC LIMIT 5;
+
+  SELECT * FROM logs ORDER BY timestamp DESC LIMIT 5;
+  ```
+
+  To exit:
+
+  ```sh
+  exit
+  ```
 
 ---
 
